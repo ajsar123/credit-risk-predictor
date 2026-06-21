@@ -1,0 +1,17 @@
+# datasets
+archive/
+*.csv
+*.csv.gz
+
+# models
+latest_trained_models/
+*.pkl
+
+# python
+__pycache__/
+venv/
+.env
+
+# system
+.DS_Store
+

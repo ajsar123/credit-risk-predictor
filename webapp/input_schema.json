@@ -1,0 +1,241 @@
+{
+  "title": "Credit Risk Predictor",
+  "fields": [
+    {
+      "name": "loan_amnt",
+      "label": "Loan Amount",
+      "type": "number",
+      "group": "Loan Details",
+      "default": 12300,
+      "min": 1000,
+      "max": 35000,
+      "step": 100,
+      "hint": "Requested principal amount in USD."
+    },
+    {
+      "name": "term",
+      "label": "Loan Term",
+      "type": "select",
+      "group": "Loan Details",
+      "default": 36,
+      "options": [36, 60],
+      "hint": "Repayment period in months. You can also set custom start and end dates below to derive the term automatically."
+    },
+    {
+      "name": "loan_start_date",
+      "label": "Loan Start Date",
+      "type": "date",
+      "group": "Loan Details",
+      "default": "",
+      "hint": "Optional. If both start and end dates are provided, the app will calculate the term in months."
+    },
+    {
+      "name": "loan_end_date",
+      "label": "Loan End Date",
+      "type": "date",
+      "group": "Loan Details",
+      "default": "",
+      "hint": "Optional. Used with the start date to compute a custom loan term."
+    },
+    {
+      "name": "int_rate",
+      "label": "Interest Rate",
+      "type": "number",
+      "group": "Loan Details",
+      "default": 12.05,
+      "min": 5.32,
+      "max": 28.99,
+      "step": 0.01,
+      "hint": "Annual interest rate percentage."
+    },
+    {
+      "name": "installment",
+      "label": "Monthly Installment",
+      "type": "number",
+      "group": "Loan Details",
+      "default": 375.43,
+      "min": 14.77,
+      "max": 1445.46,
+      "step": 0.01,
+      "hint": "Expected monthly repayment amount."
+    },
+    {
+      "name": "purpose",
+      "label": "Loan Purpose",
+      "type": "select",
+      "group": "Loan Details",
+      "default": "debt_consolidation",
+      "options": [
+        "debt_consolidation",
+        "credit_card",
+        "home_improvement",
+        "other",
+        "major_purchase",
+        "medical",
+        "car",
+        "small_business",
+        "moving",
+        "vacation",
+        "house",
+        "renewable_energy",
+        "wedding",
+        "educational"
+      ],
+      "hint": "Primary reason for the loan request."
+    },
+    {
+      "name": "annual_inc",
+      "label": "Annual Income",
+      "type": "number",
+      "group": "Borrower Profile",
+      "default": 65000,
+      "min": 0,
+      "max": 9500000,
+      "step": 100,
+      "hint": "Borrower annual income in USD."
+    },
+    {
+      "name": "emp_length",
+      "label": "Employment Length",
+      "type": "number",
+      "group": "Borrower Profile",
+      "default": 6,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "hint": "Years in current or most recent employment."
+    },
+    {
+      "name": "home_ownership",
+      "label": "Home Ownership",
+      "type": "select",
+      "group": "Borrower Profile",
+      "default": "MORTGAGE",
+      "options": ["MORTGAGE", "RENT", "OWN", "ANY"],
+      "hint": "Housing status of the applicant."
+    },
+    {
+      "name": "verification_status",
+      "label": "Verification Status",
+      "type": "select",
+      "group": "Borrower Profile",
+      "default": "Source Verified",
+      "options": ["Source Verified", "Verified", "Not Verified"],
+      "hint": "How income information was verified."
+    },
+    {
+      "name": "grade",
+      "label": "Loan Grade",
+      "type": "select",
+      "group": "Risk Grade",
+      "default": "B",
+      "options": ["A", "B", "C", "D", "E", "F", "G"],
+      "hint": "Lending Club grade assigned to the loan."
+    },
+    {
+      "name": "sub_grade",
+      "label": "Loan Sub Grade",
+      "type": "select",
+      "group": "Risk Grade",
+      "default": "C1",
+      "options": [
+        "A1", "A2", "A3", "A4", "A5",
+        "B1", "B2", "B3", "B4", "B5",
+        "C1", "C2", "C3", "C4", "C5",
+        "D1", "D2", "D3", "D4", "D5",
+        "E1", "E2", "E3", "E4", "E5",
+        "F1", "F2", "F3", "F4", "F5",
+        "G1", "G2", "G3", "G4", "G5"
+      ],
+      "hint": "More granular risk segment under the main grade."
+    },
+    {
+      "name": "dti",
+      "label": "Debt-to-Income Ratio",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 18.37,
+      "min": 0,
+      "max": 999,
+      "step": 0.01,
+      "hint": "Monthly debt obligations divided by income."
+    },
+    {
+      "name": "delinq_2yrs",
+      "label": "Delinquencies in 2 Years",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 0,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "hint": "Count of delinquency incidents in the last two years."
+    },
+    {
+      "name": "fico_range_low",
+      "label": "FICO Range Low",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 685,
+      "min": 660,
+      "max": 845,
+      "step": 1,
+      "hint": "Lower bound of the borrower FICO score band."
+    },
+    {
+      "name": "fico_range_high",
+      "label": "FICO Range High",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 689,
+      "min": 664,
+      "max": 850,
+      "step": 1,
+      "hint": "Upper bound of the borrower FICO score band."
+    },
+    {
+      "name": "open_acc",
+      "label": "Open Accounts",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 11,
+      "min": 1,
+      "max": 82,
+      "step": 1,
+      "hint": "Number of currently open credit lines."
+    },
+    {
+      "name": "revol_bal",
+      "label": "Revolving Balance",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 11401,
+      "min": 0,
+      "max": 2904836,
+      "step": 1,
+      "hint": "Current revolving credit balance in USD."
+    },
+    {
+      "name": "revol_util",
+      "label": "Revolving Utilization",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 52.4,
+      "min": 0,
+      "max": 193,
+      "step": 0.1,
+      "hint": "Used revolving credit as a percentage of total limit."
+    },
+    {
+      "name": "total_acc",
+      "label": "Total Accounts",
+      "type": "number",
+      "group": "Credit Health",
+      "default": 24,
+      "min": 4,
+      "max": 169,
+      "step": 1,
+      "hint": "Total number of credit accounts in file."
+    }
+  ]
+}

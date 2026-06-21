@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Loan Default Prediction</p>
+        <h1>{{ app_title }}</h1>
+        <p class="lead">A deployment-ready screening interface for your trained credit-risk model. Empty fields fall back to sensible defaults drawn from the cleaned training data.</p>
+        <div class="hero-meta">
+          <span class="meta-pill">Best model: {{ best_model_name }}</span>
+          <span class="meta-pill">Artifact: {{ best_model_path }}</span>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-card">
+          <p class="panel-label">What this form does</p>
+          <ul>
+            <li>Captures borrower, loan, and credit profile inputs.</li>
+            <li>Loads the saved best model automatically.</li>
+            <li>Returns default probability and a readable risk band.</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-grid">
+      <section class="form-card">
+        <form method="post" novalidate>
+          {% for group in groups %}
+          <div class="form-section">
+            <div class="section-heading">
+              <h2>{{ group }}</h2>
+              <p>Provide values or leave fields blank to use the historical default.</p>
+            </div>
+            <div class="field-grid">
+              {% for field in grouped_fields[group] %}
+              <label class="field-card" for="{{ field.name }}">
+                <span class="field-title">{{ field.label }}</span>
+                <span class="field-hint">{{ field.hint }}</span>
+                {% if field.type == 'select' %}
+                <select id="{{ field.name }}" name="{{ field.name }}">
+                  <option value="">Use default: {{ field.default }}</option>
+                  {% for option in field.options %}
+                  <option value="{{ option }}" {% if values[field.name]|string == option|string %}selected{% endif %}>{{ option }}</option>
+                  {% endfor %}
+                </select>
+                {% elif field.type == 'date' %}
+                <input
+                  id="{{ field.name }}"
+                  name="{{ field.name }}"
+                  type="date"
+                  value="{{ values[field.name] }}"
+                >
+                {% else %}
+                <input
+                  id="{{ field.name }}"
+                  name="{{ field.name }}"
+                  type="number"
+                  value="{{ values[field.name] }}"
+                  placeholder="{{ field.default }}"
+                  {% if field.min is defined %}min="{{ field.min }}"{% endif %}
+                  {% if field.max is defined %}max="{{ field.max }}"{% endif %}
+                  {% if field.step is defined %}step="{{ field.step }}"{% endif %}
+                >
+                {% endif %}
+                {% if field.type == 'date' %}
+                <span class="default-note">Optional. Leave blank to use the selected term value.</span>
+                {% else %}
+                <span class="default-note">Default: {{ field.default }}</span>
+                {% endif %}
+              </label>
+              {% if field.name == 'loan_end_date' %}
+              <div class="term-preview" id="term-preview">
+                <span class="term-preview-label">Active term used for prediction</span>
+                <strong id="term-preview-value">{{ derived_term }} months</strong>
+                <p>Date inputs override the fixed term selector when both are valid.</p>
+              </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+          <div class="actions">
+            <button type="submit" class="primary-button">Predict Risk</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-panel">
+        <section class="result-card {% if prediction %}is-visible{% endif %}">
+          <div class="section-heading">
+            <h2>Prediction</h2>
+            <p>Model output based on the current form state.</p>
+          </div>
+          {% if prediction %}
+          <div class="result-stack">
+            <div>
+              <p class="metric-label">Default Probability</p>
+              <p class="metric-value">{{ '%.2f' | format(prediction.default_probability * 100) }}%</p>
+            </div>
+            <div class="risk-bar">
+              <div class="risk-fill {{ prediction.risk_css_class }}" data-width="{{ '%.2f' | format(prediction.default_probability * 100) }}"></div>
+            </div>
+            <div class="result-grid">
+              <div class="result-chip">
+                <span class="chip-label">Risk Band</span>
+                <strong>{{ prediction.risk_band }}</strong>
+              </div>
+              <div class="result-chip">
+                <span class="chip-label">Class</span>
+                <strong>{% if prediction.predicted_class == 1 %}Likely Default{% else %}Likely Non-Default{% endif %}</strong>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <p class="placeholder-copy">Submit the form to see the predicted default probability and risk label.</p>
+          {% endif %}
+        </section>
+
+        {% if notes %}
+        <section class="message-card note-card">
+          <h3>Defaults Applied</h3>
+          <ul>
+            {% for note in notes %}
+            <li>{{ note }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+
+        {% if warnings %}
+        <section class="message-card warning-card">
+          <h3>Input Warnings</h3>
+          <ul>
+            {% for warning in warnings %}
+            <li>{{ warning }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+      </aside>
+    </main>
+  </div>
+  <script>
+    document.querySelectorAll('.risk-fill[data-width]').forEach((element) => {
+      element.style.width = `${element.dataset.width}%`;
+    });
+
+    const startDateInput = document.getElementById('loan_start_date');
+    const endDateInput = document.getElementById('loan_end_date');
+    const termInput = document.getElementById('term');
+    const termPreviewValue = document.getElementById('term-preview-value');
+
+    function calculateMonthsBetween(startValue, endValue) {
+      if (!startValue || !endValue) {
+        return null;
+      }
+
+      const start = new Date(startValue);
+      const end = new Date(endValue);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+        return null;
+      }
+
+      let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+      if (end.getDate() > start.getDate()) {
+        months += 1;
+      }
+
+      return Math.max(1, months);
+    }
+
+    function updateTermPreview() {
+      if (!termPreviewValue) {
+        return;
+      }
+
+      const derivedMonths = calculateMonthsBetween(startDateInput?.value, endDateInput?.value);
+      if (derivedMonths !== null) {
+        termPreviewValue.textContent = `${derivedMonths} months`;
+      } else if (termInput) {
+        termPreviewValue.textContent = `${termInput.value || '36'} months`;
+      }
+    }
+
+    [startDateInput, endDateInput, termInput].forEach((element) => {
+      if (element) {
+        element.addEventListener('input', updateTermPreview);
+        element.addEventListener('change', updateTermPreview);
+      }
+    });
+
+    updateTermPreview();
+  </script>
+</body>
+</html>
